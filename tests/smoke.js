@@ -53,18 +53,27 @@ console.log('exported skills:', skills.length, '| version:', expBody.snapshot?.v
 for (const s of skills) {
   console.log(`  - ${s.name} (root=${s.root}, ${(s.files ?? []).length} files): ${(s.files ?? []).map((f) => f.path).join(', ')}`)
 }
+const configFiles = expBody.snapshot?.config?.files ?? []
+console.log('exported config files:', configFiles.length)
+for (const f of configFiles) {
+  console.log(`  - ${f.path}${f.encoding ? ' (base64)' : ''}`)
+}
 
 // 2) 还原：空快照（no-op，不应报错）
-const empty = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { version: 2, plugins: [], skills: [] } }))
+const empty = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { version: 3, plugins: [], skills: [], config: { files: [] } } }))
 console.log('empty restore status:', empty.status, '| body:', empty.body)
 
 // 2b) 还原：仅 skills 空数组（无 plugins 也应通过）
-const skillsOnly = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { version: 2, skills: [] } }))
+const skillsOnly = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { version: 3, skills: [] } }))
 console.log('skills-only restore status:', skillsOnly.status, '| body:', skillsOnly.body)
 
 // 2c) 还原：恶意技能名（路径穿越应 failed，不写盘）
 const evilSkill = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { skills: [{ name: '../evil', files: [{ path: 'SKILL.md', content: 'x' }] }] } }))
 console.log('evil skill restore status:', evilSkill.status, '| body:', evilSkill.body)
+
+// 2d) 还原：恶意配置路径（应 failed，不写盘）
+const evilConfig = await call('POST', '/api/plugin-backup/restore', JSON.stringify({ snapshot: { config: { files: [{ path: '../../evil', content: 'x' }] } } }))
+console.log('evil config restore status:', evilConfig.status, '| body:', evilConfig.body)
 
 // 3) 还原：坏 JSON
 const bad = await call('POST', '/api/plugin-backup/restore', 'not-json')
