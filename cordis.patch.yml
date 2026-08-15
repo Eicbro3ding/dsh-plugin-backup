@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-plugin-backup
+      name: '@dsh-external/dsh-plugin-backup'
