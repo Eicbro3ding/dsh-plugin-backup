@@ -11,7 +11,7 @@
 
 ```sh
 # 方式一：CLI（装进 web profile，重启 web 生效）
-dsh plugin --profile web add github:<owner>/dsh-plugin-backup
+dsh plugin --profile web add github:Eicbro3ding/dsh-plugin-backup
 
 # 方式二：浏览器「插件」面板输入同样的源串
 ```
