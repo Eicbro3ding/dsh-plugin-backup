@@ -4,8 +4,8 @@
 
 ## 功能
 
-- **一键导出**：把当前已安装的第三方插件（bundle 层栈 + insert 行 + 启停标记）导出为 JSON 快照，浏览器下载 `dsh-plugins-<时间戳>.json`
-- **一键还原（增量）**：从 JSON 快照还原——已安装的自动跳过，缺失的重新安装（bundle 进层栈重启生效 / 非 bundle 写 insert 行配置 HMR 实时挂载）
+- **一键导出**：把当前已安装的第三方插件（bundle 层栈 + insert 行 + 启停标记）**和自定义技能（`~/.dsh/skills/`）**导出为 JSON 快照，浏览器下载 `dsh-plugins-<时间戳>.json`
+- **一键还原（增量）**：从 JSON 快照还原——已安装的自动跳过，缺失的重新安装（bundle 进层栈重启生效 / 非 bundle 写 insert 行配置 HMR 实时挂载；技能写回 `~/.dsh/skills/`）
 
 ## 安装
 
@@ -19,23 +19,26 @@ dsh plugin --profile web add github:Eicbro3ding/dsh-plugin-backup
 ## 使用
 
 1. 设置 → **插件备份**
-2. **导出 JSON**：浏览器下载当前插件清单快照
+2. **导出 JSON**：浏览器下载当前插件 + 技能清单快照
 3. **导入还原**：选择之前导出的 JSON 文件，逐项显示 `已安装 / 已跳过 / 失败`
 
-## 快照格式
+## 快照格式（version 2）
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "exportedAt": "2026-08-15T05:34:47.411Z",
   "plugins": [
     { "name": "@dsh-external/dsh-usage-meter", "kind": "bundle", "source": "link:C:/Users/yanzh/dsh-usage-plugin", "id": "dsh-usage-meter", "disabled": false },
     { "name": "dsh-xxx", "kind": "plugin", "source": "dsh-xxx", "id": "dsh-xxx", "disabled": true }
+  ],
+  "skills": [
+    { "name": "find-plugins", "root": "dsh", "files": [{ "path": "SKILL.md", "content": "..." }, { "path": "scripts/search-topic.mjs", "content": "..." }] }
   ]
 }
 ```
 
-`source` 即当时安装用的源串（`github:user/repo#ref` / `link:本地路径` / 版本号），还原时直接 `pnpm add <source>`。
+`source` 即当时安装用的源串（`github:user/repo#ref` / `link:本地路径` / 版本号），还原时直接 `pnpm add <source>`。技能文件为文本时存原文，二进制转 base64（`encoding: "base64"` 标记）。
 
 ## 原理
 
